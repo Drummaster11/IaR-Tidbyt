@@ -32,7 +32,7 @@ TOMORROW_IO_REALTIME_URL = "https://api.tomorrow.io/v4/weather/realtime?location
 OPEN_METEO_FORECAST_URL = "https://api.open-meteo.com/v1/forecast?latitude={latitude}&longitude={longitude}&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,weather_code,cloud_cover,pressure_msl,surface_pressure,wind_speed_10m,wind_direction_10m&hourly=dew_point_2m,visibility,uv_index&models=best_match&temperature_unit={temperature_unit}&wind_speed_unit={wind_speed_unit}&forecast_hours=1"
 WEATHERBIT_CURRENT_WEATHER_URL = "https://api.weatherbit.io/v2.0/current?lat={latitude}&lon={longitude}&key={api_key}&lang=en&units={units}"
 
-TEMP_COLOR_DEFAULT = "#404040"
+TEMP_COLOR_DEFAULT = "#BB00FF"
 
 # weather icons borrowed from stock Tidbyt Weather app
 WEATHER_ICONS = {
@@ -222,6 +222,7 @@ def dim_color(color):
         "#FFFFFF": "#181818",
         "#FF0000": "#180000",
         "#A020F0": "#100218",
+        "#BB00FF": "#16001F",
         "#168BFF": "#02101C",
         "#888888": "#101010",
         "#FFAA00": "#181000",
@@ -250,7 +251,8 @@ def weather_screen(config):
     timezone = location["timezone"]
     api_key = config.get("apiKey", "")
     system_of_measurement = config.get("systemOfMeasurement", "Imperial").lower()
-    temp_color = dim_color(config.get("tempColor") or TEMP_COLOR_DEFAULT)
+    # Temperature color is intentionally fixed in code.
+    temp_color = dim_color(TEMP_COLOR_DEFAULT)
 
     display_metric = (system_of_measurement == "metric")
     display_sample = not (api_key) and api_service != "Open-Meteo" and api_service != "National Weather Service (NWS)"
@@ -745,7 +747,7 @@ def weather_screen(config):
         aqi_prefix_text = render.Text(content = "AQI:", font = "tom-thumb", color = dim_color("#CCC"))
 
     return render.Root(
-        delay = 2500,
+        delay = 1000,
         child = render.Stack(
             children = [
                 render.Row(
@@ -756,7 +758,12 @@ def weather_screen(config):
                                 render.Row(
                                     children = [
                                         time_hh_text,
-                                        render.Image(width = 2, height = 5, src = image_data("colon", COLON)),
+                                        render.Animation(
+                                            children = [
+                                                render.Image(width = 2, height = 5, src = image_data("colon", COLON)),
+                                                render.Box(width = 2, height = 5),
+                                            ],
+                                        ),
                                         time_mm_text,
                                         render.Box(width = 1) if time_format == "12 hour" else None,
                                         time_ampm_text if time_format == "12 hour" else None,
@@ -1086,13 +1093,6 @@ def weather_schema():
                         value = "24 hour",
                     ),
                 ],
-            ),
-            schema.Color(
-                id = "tempColor",
-                name = "Temperature color",
-                desc = "Color for temperature",
-                icon = "brush",
-                default = TEMP_COLOR_DEFAULT,
             ),
             schema.Text(
                 id = "feed_url",
