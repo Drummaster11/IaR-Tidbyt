@@ -747,7 +747,7 @@ def weather_screen(config):
         aqi_prefix_text = render.Text(content = "AQI:", font = "tom-thumb", color = dim_color("#CCC"))
 
     return render.Root(
-        delay = 1000,
+        delay = 500,
         child = render.Stack(
             children = [
                 render.Row(
