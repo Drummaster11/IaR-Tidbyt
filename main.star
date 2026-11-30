@@ -1126,20 +1126,72 @@ def message_screen(message):
 
 def dispatch_screen(dispatch):
     category = dispatch.get("category") or "DISPATCH"
-    color = dim_color(dispatch.get("color") or "#FFFFFF")
+
+    # Dispatch screens always use full brightness, including overnight.
+    # Use the agreed Engine 3 colors regardless of older colors in the feed.
+    dispatch_colors = {
+        "FIRE": "#FF3939",
+        "CO": "#FF3939",
+        "NATURAL GAS": "#FF3939",
+        "EMS": "#FFFFFF",
+        "MVC": "#A855F7",
+        "RESCUE": "#399BFF",
+    }
+    color = dispatch_colors.get(category, dispatch.get("color") or "#FFFFFF")
+
     town = dispatch.get("town") or ""
     house = dispatch.get("houseNumber") or ""
     street = dispatch.get("street") or ""
     description = dispatch.get("description") or ""
     address = (house + " " + street).strip()
-    children = [render.Text(content = category, font = "CG-pixel-4x5-mono", color = color)]
+
+    children = [
+        render.Text(
+            content = category,
+            font = "CG-pixel-4x5-mono",
+            color = color,
+        )
+    ]
     if town:
-        children.append(render.Text(content = town, font = "CG-pixel-3x5-mono", color = dim_color("#404040")))
+        children.append(
+            render.Text(
+                content = town,
+                font = "CG-pixel-3x5-mono",
+                color = "#FFFFFF",
+            )
+        )
     if address:
-        children.append(render.WrappedText(content = address, font = "CG-pixel-3x5-mono", color = dim_color("#404040"), width = 64, align = "center"))
+        children.append(
+            render.WrappedText(
+                content = address,
+                font = "CG-pixel-3x5-mono",
+                color = "#FFFFFF",
+                width = 64,
+                align = "center",
+            )
+        )
     if description:
-        children.append(render.Marquee(width = 64, child = render.Text(content = description, font = "CG-pixel-3x5-mono", color = dim_color("#404040"))))
-    return render.Root(delay = 500, max_age = 30, child = render.Column(expanded = True, main_align = "center", cross_align = "center", children = children))
+        children.append(
+            render.Marquee(
+                width = 64,
+                child = render.Text(
+                    content = description,
+                    font = "CG-pixel-3x5-mono",
+                    color = "#FFFFFF",
+                ),
+            )
+        )
+
+    return render.Root(
+        delay = 500,
+        max_age = 30,
+        child = render.Column(
+            expanded = True,
+            main_align = "center",
+            cross_align = "center",
+            children = children,
+        ),
+    )
 
 def main(config):
     feed_url = config.get("feed_url") or ""
