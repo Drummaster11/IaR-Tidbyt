@@ -31,7 +31,13 @@ jobs:
           sudo mv pixlet /usr/local/bin/pixlet
 
       - name: Render display
-        run: pixlet render main.star
+        env:
+          DISPATCH_FEED_URL: ${{ secrets.DISPATCH_FEED_URL }}
+          DISPATCH_FEED_TOKEN: ${{ secrets.DISPATCH_FEED_TOKEN }}
+        run: |
+          pixlet render main.star \
+            feed_url="$DISPATCH_FEED_URL" \
+            feed_token="$DISPATCH_FEED_TOKEN"
 
       - name: Push to Tidbyt
         run: pixlet push --api-token "$TIDBYT_API_TOKEN" --installation-id Engine3 "$TIDBYT_DEVICE_ID" main.webp
